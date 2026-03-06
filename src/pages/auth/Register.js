@@ -4,16 +4,36 @@ import "../../App.css";
 
 function Register() {
   const navigate = useNavigate();
+
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("TEAM_MEMBER");
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Register Attempt:", { name, email, password, role });
-    alert("Registration successful! Redirecting to login...");
-    navigate("/login");
+
+    try {
+      const response = await fetch("http://localhost:5000/api/users/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, email, password, role }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Registration successful!");
+        navigate("/login");
+      } else {
+        alert(data.message || "Registration failed");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Server error. Please try again.");
+    }
   };
 
   return (
@@ -25,7 +45,6 @@ function Register() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          {/* Full Name */}
           <div className="input-group">
             <label className="auth-label">Full Name</label>
             <input
@@ -38,7 +57,6 @@ function Register() {
             />
           </div>
 
-          {/* Email */}
           <div className="input-group">
             <label className="auth-label">Work Email</label>
             <input
@@ -51,7 +69,6 @@ function Register() {
             />
           </div>
 
-          {/* Password */}
           <div className="input-group">
             <label className="auth-label">Password</label>
             <input
@@ -64,14 +81,13 @@ function Register() {
             />
           </div>
 
-          {/* Role */}
           <div className="input-group">
             <label className="auth-label">Workspace Role</label>
             <select
               className="auth-input"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              style={{ cursor: 'pointer' }}
+              style={{ cursor: "pointer" }}
             >
               <option value="ADMIN">Administrator</option>
               <option value="TEAM_LEAD">Team Lead</option>

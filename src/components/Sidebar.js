@@ -1,11 +1,18 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "../App.css";
 
 function Sidebar({ role }) {
   const location = useLocation();
+  const [user, setUser] = useState(null);
 
-  // Define menu structure based on role
+  useEffect(() => {
+    const storedUser = JSON.parse(localStorage.getItem("user"));
+    if (storedUser) {
+      setUser(storedUser);
+    }
+  }, []);
+
   const menuConfig = {
     ADMIN: [
       { name: "User Management", path: "/admin/users" },
@@ -33,26 +40,52 @@ function Sidebar({ role }) {
 
   return (
     <div className="sidebar-container">
-      {/* Brand Logo Section */}
-      <div className="sidebar-logo-section">
-        <h3 style={{ margin: 0, fontSize: "20px", fontWeight: "800", letterSpacing: "1px", color: "var(--primary)" }}>
+
+      {/* ✅ Logo Section */}
+      <Link
+        to="/home"
+        className="sidebar-logo-section"
+        style={{ textDecoration: "none", display: "block", cursor: "pointer" }}
+      >
+        <h3
+          style={{
+            margin: 0,
+            fontSize: "20px",
+            fontWeight: "800",
+            letterSpacing: "1px",
+            color: "var(--primary)"
+          }}
+        >
           N<span style={{ color: "white" }}>OVA</span>
         </h3>
-        <p style={{ margin: "4px 0 0 0", fontSize: "11px", color: "var(--text-muted)", textTransform: "uppercase" }}>
+
+        <p
+          style={{
+            margin: "4px 0 0 0",
+            fontSize: "11px",
+            color: "var(--text-muted)",
+            textTransform: "uppercase",
+          }}
+        >
           {role?.replace("_", " ")} Workspace
         </p>
-      </div>
+      </Link>
 
-      {/* Navigation Links */}
+      {/* Navigation */}
       <nav className="sidebar-nav">
         <ul className="sidebar-menu-list">
           {menuItems.map((item) => {
             const isActive = location.pathname === item.path;
+
             return (
               <li key={item.name}>
                 <Link
                   to={item.path}
-                  className={`sidebar-link ${isActive ? "sidebar-link-active" : "sidebar-link-inactive"}`}
+                  className={`sidebar-link ${
+                    isActive
+                      ? "sidebar-link-active"
+                      : "sidebar-link-inactive"
+                  }`}
                 >
                   {item.name}
                 </Link>
@@ -62,18 +95,39 @@ function Sidebar({ role }) {
         </ul>
       </nav>
 
-      {/* Bottom User Section */}
+      {/* User Footer */}
       <div className="sidebar-user-footer">
         <div className="user-avatar">
-          {role?.charAt(0)}
+          {user?.name?.charAt(0)?.toUpperCase()}
         </div>
+
         <div style={{ overflow: "hidden" }}>
-          <p style={{ margin: 0, fontSize: "13px", fontWeight: "600", whiteSpace: "nowrap" }}>John Doe</p>
-          <Link to="/login" style={{ margin: 0, fontSize: "11px", color: "var(--text-muted)", textDecoration: 'none' }}>
+          <p
+            style={{
+              margin: 0,
+              fontSize: "13px",
+              fontWeight: "600",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {user?.name || "User"}
+          </p>
+
+          <Link
+            to="/login"
+            onClick={() => localStorage.removeItem("user")}
+            style={{
+              margin: 0,
+              fontSize: "11px",
+              color: "var(--text-muted)",
+              textDecoration: "none",
+            }}
+          >
             Logout
           </Link>
         </div>
       </div>
+
     </div>
   );
 }

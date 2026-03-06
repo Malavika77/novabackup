@@ -6,19 +6,45 @@ function Login() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("TEAM_MEMBER");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
-  e.preventDefault();
-  localStorage.setItem("userRole", role); // Save role for the sidebar
-  if (role === "ADMIN") navigate("/admin/dashboard");
-  else if (role === "TEAM_LEAD") navigate("/teamlead/dashboard");
-  else navigate("/teammember/dashboard");
-};
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const response = await fetch("http://localhost:5000/api/users/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        localStorage.setItem("userRole", data.user.role);
+        localStorage.setItem("userName", data.user.name);
+        localStorage.setItem("userEmail", data.user.email);
+
+        if (data.user.role === "ADMIN") navigate("/admin/dashboard");
+        else if (data.user.role === "TEAM_LEAD") navigate("/teamlead/dashboard");
+        else navigate("/teammember/dashboard");
+      } else {
+        alert(data.message || "Login failed");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+      alert("Server error. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="auth-page-wrapper">
       <div className="auth-card">
-        {/* Header Section */}
         <div className="auth-header">
           <h1 className="auth-logo">NOVA</h1>
           <h2 className="auth-title">Welcome back</h2>
@@ -26,7 +52,6 @@ function Login() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          {/* Email */}
           <div className="input-group">
             <label className="auth-label">Email Address</label>
             <input
@@ -39,11 +64,10 @@ function Login() {
             />
           </div>
 
-          {/* Password */}
           <div className="input-group">
             <div className="input-label-row">
               <label className="auth-label">Password</label>
-              <span className="auth-link" style={{ fontSize: '12px', cursor: 'pointer' }}>Forgot?</span>
+              <span className="auth-link" style={{ fontSize: "12px", cursor: "pointer" }}>Forgot?</span>
             </div>
             <input
               type="password"
@@ -55,26 +79,11 @@ function Login() {
             />
           </div>
 
-          {/* Role Selection */}
-          <div className="input-group">
-            <label className="auth-label">Login As</label>
-            <select
-              className="auth-input auth-select"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-            >
-              <option value="ADMIN">Administrator</option>
-              <option value="TEAM_LEAD">Team Lead</option>
-              <option value="TEAM_MEMBER">Team Member</option>
-            </select>
-          </div>
-
-          <button type="submit" className="btn-auth-submit">
-            Sign In
+          <button type="submit" className="btn-auth-submit" disabled={loading}>
+            {loading ? "Signing In..." : "Sign In"}
           </button>
         </form>
 
-        {/* Footer Link */}
         <div className="auth-footer-text">
           Don't have an account?{" "}
           <Link to="/register" className="auth-link">
