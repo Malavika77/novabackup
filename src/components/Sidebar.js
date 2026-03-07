@@ -22,6 +22,7 @@ function Sidebar({ role }) {
     TEAM_LEAD: [
       { name: "Dashboard", path: "/teamlead/dashboard" },
       { name: "Project Management", path: "/teamlead/projects" },
+      { name: "Team Members", path: "/teamlead/members" },
       { name: "Documents", path: "/workspace/documents" },
       { name: "Reports", path: "/teamlead/reports" },
       { name: "Help & Docs", path: "/help" },
@@ -36,7 +37,9 @@ function Sidebar({ role }) {
     ],
   };
 
-  const menuItems = menuConfig[role] || [];
+  const storedRole = localStorage.getItem("userRole");
+  const effectiveRole = role || storedRole || user?.role || "TEAM_MEMBER";
+  const menuItems = menuConfig[effectiveRole] || [];
 
   return (
     <div className="sidebar-container">
@@ -67,7 +70,7 @@ function Sidebar({ role }) {
             textTransform: "uppercase",
           }}
         >
-          {role?.replace("_", " ")} Workspace
+          {effectiveRole?.replace("_", " ")} Workspace
         </p>
       </Link>
 

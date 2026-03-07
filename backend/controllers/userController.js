@@ -3,9 +3,9 @@ const User = require("../models/User");
 // ================= REGISTER USER =================
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password, role } = req.body;
+    const { name, email, password, role, status } = req.body;
 
-    const newUser = new User({ name, email, password, role });
+    const newUser = new User({ name, email, password, role, status });
     const savedUser = await newUser.save();
 
     res.status(201).json(savedUser);
@@ -55,6 +55,61 @@ const getTeamMemberCount = async (req, res) => {
   }
 };
 
+// ================= LIST USERS =================
+const listUsers = async (_req, res) => {
+  try {
+    const users = await User.find().select("name email role status").sort({ createdAt: -1 });
+    res.json({ users });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ================= UPDATE USER =================
+const updateUser = async (req, res) => {
+  try {
+    const { role, status, name } = req.body;
+    const updated = await User.findByIdAndUpdate(
+      req.params.id,
+      { ...(role && { role }), ...(status && { status }), ...(name && { name }) },
+      { new: true }
+    ).select("name email role status");
+
+    if (!updated) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    res.json(updated);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ================= DELETE USER =================
+const deleteUser = async (req, res) => {
+  try {
+    const deleted = await User.findByIdAndDelete(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    res.json({ message: "User deleted" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// ================= LIST TEAM MEMBERS =================
+const getTeamMembers = async (req, res) => {
+  try {
+    const members = await User.find({ role: "TEAM_MEMBER" })
+      .select("name email role")
+      .sort({ name: 1 });
+    res.json({ members });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 // ================= GET USER PROFILE BY EMAIL =================
 const getUserProfile = async (req, res) => {
   try {
@@ -81,5 +136,9 @@ module.exports = {
   registerUser,
   loginUser,
   getTeamMemberCount,
-  getUserProfile
+  getUserProfile,
+  getTeamMembers,
+  listUsers,
+  updateUser,
+  deleteUser
 };

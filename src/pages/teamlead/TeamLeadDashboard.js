@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import "../../App.css";
 
@@ -10,7 +11,11 @@ function TeamLeadDashboard() {
     const email = localStorage.getItem("userEmail");
 
     const requests = [
-      fetch("http://localhost:5000/api/users/team-members/count").then((res) => res.json()),
+      email
+        ? fetch(`http://localhost:5000/api/lead-teams/members?leadEmail=${encodeURIComponent(email)}`).then((res) =>
+            res.json()
+          )
+        : Promise.resolve({ members: [] }),
       email
         ? fetch(`http://localhost:5000/api/users/profile?email=${encodeURIComponent(email)}`).then((res) =>
             res.json()
@@ -19,8 +24,8 @@ function TeamLeadDashboard() {
     ];
 
     Promise.all(requests)
-      .then(([countData, profileData]) => {
-        setTeamMemberCount(Number(countData?.count || 0));
+      .then(([membersData, profileData]) => {
+        setTeamMemberCount(Array.isArray(membersData?.members) ? membersData.members.length : 0);
 
         if (profileData?.user?.name) {
           setTeamLeadName(profileData.user.name);
@@ -68,14 +73,17 @@ function TeamLeadDashboard() {
             <ActionCard
               title="Project Management"
               description="Assign tasks to team members, set sprint milestones, and track deadlines."
+              path="/teamlead/projects"
             />
             <ActionCard
               title="Design Approvals"
               description="Review submitted UML diagrams and technical requirements for sign-off."
+              path="/workspace/documents"
             />
             <ActionCard
               title="Performance Metrics"
               description="Deep dive into traceability coverage and test case success rates."
+              path="/teamlead/reports"
             />
           </div>
         </div>
@@ -104,13 +112,13 @@ const StatCard = ({ title, value, growth, trend }) => {
   );
 };
 
-const ActionCard = ({ title, description }) => (
-  <div className="action-card-lead">
+const ActionCard = ({ title, description, path }) => (
+  <Link to={path} className="action-card-lead" style={{ textDecoration: "none" }}>
     <h4 style={{ margin: "0 0 10px 0", color: "var(--primary)", fontSize: "18px", fontWeight: "700" }}>
       {title} &rarr;
     </h4>
     <p style={{ margin: 0, fontSize: "14px", color: "var(--text-muted)", lineHeight: "1.6" }}>{description}</p>
-  </div>
+  </Link>
 );
 
 export default TeamLeadDashboard;

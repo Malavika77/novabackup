@@ -3,7 +3,9 @@ import Sidebar from "../components/Sidebar";
 import "../App.css";
 
 function Help() {
-  const userRole = localStorage.getItem("userRole") || "TEAM_MEMBER";
+  const storedRole = localStorage.getItem("userRole");
+  const user = JSON.parse(localStorage.getItem("user"));
+  const userRole = storedRole || user?.role || "TEAM_MEMBER";
   const [activeFaq, setActiveFaq] = useState(null);
 
   const faqs = [

@@ -4,8 +4,9 @@ import axios from "axios";
 import "../App.css";
 
 function Documents() {
+  const storedRole = localStorage.getItem("userRole");
   const user = JSON.parse(localStorage.getItem("user"));
-  const userRole = user?.role || "TEAM_MEMBER";
+  const userRole = storedRole || user?.role || "TEAM_MEMBER";
 
   const [docs, setDocs] = useState([]);
   const [file, setFile] = useState(null);

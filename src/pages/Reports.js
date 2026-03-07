@@ -14,6 +14,10 @@ function Reports() {
     traceabilityCoverage: "75%"
   };
 
+  const handleExport = () => {
+    window.print();
+  };
+
   return (
     <div className="mgmt-container">
       <Sidebar role={userRole} />
@@ -24,7 +28,7 @@ function Reports() {
             <h2 style={{ fontSize: "28px", fontWeight: "800", color: "var(--secondary)" }}>Project Insights</h2>
             <p style={{ color: "var(--text-muted)" }}>Automated analytics and exportable reports (RS20).</p>
           </div>
-          <button className="btn-auth-submit" style={{ width: 'auto', padding: '10px 20px' }}>
+          <button className="btn-auth-submit" style={{ width: 'auto', padding: '10px 20px' }} onClick={handleExport}>
             Export PDF Report
           </button>
         </header>

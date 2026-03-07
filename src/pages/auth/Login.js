@@ -27,6 +27,7 @@ function Login() {
         localStorage.setItem("userRole", data.user.role);
         localStorage.setItem("userName", data.user.name);
         localStorage.setItem("userEmail", data.user.email);
+        localStorage.setItem("user", JSON.stringify(data.user));
 
         if (data.user.role === "ADMIN") navigate("/admin/dashboard");
         else if (data.user.role === "TEAM_LEAD") navigate("/teamlead/dashboard");

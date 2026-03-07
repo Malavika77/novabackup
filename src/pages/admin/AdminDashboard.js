@@ -1,36 +1,66 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import "../../App.css";
 
 function AdminDashboard() {
+  const [stats, setStats] = useState({
+    totalUsers: 0,
+    teamLeads: 0,
+    teamMembers: 0,
+    admins: 0,
+    totalDocuments: 0,
+    storageBytes: 0,
+    totalTasks: 0
+  });
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/admin/stats")
+      .then((res) => res.json())
+      .then((data) => {
+        setStats({
+          totalUsers: data?.users?.total || 0,
+          teamLeads: data?.users?.teamLeads || 0,
+          teamMembers: data?.users?.teamMembers || 0,
+          admins: data?.users?.admins || 0,
+          totalDocuments: data?.documents?.total || 0,
+          storageBytes: data?.documents?.storageBytes || 0,
+          totalTasks: data?.tasks?.total || 0
+        });
+      })
+      .catch(() => {});
+  }, []);
+
+  const formatBytes = (bytes) => {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    if (bytes < 1024 * 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`;
+  };
+
   return (
     <div className="mgmt-container">
       <Sidebar role="ADMIN" />
-      
+
       <div className="mgmt-main-content">
-        {/* Header */}
         <header className="mgmt-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
           <div>
             <h2 style={{ fontSize: "32px", fontWeight: "800", color: "var(--secondary)", margin: 0 }}>System Administration</h2>
             <p style={{ color: "var(--text-muted)", marginTop: "4px" }}>Manage system users, permissions, and global configurations.</p>
           </div>
           <div style={{ fontSize: "14px", color: "var(--text-muted)", paddingBottom: "5px" }}>
-            Status: <span style={{ color: "#10b981", fontWeight: "700" }}>● Operational</span>
+            Status: <span style={{ color: "#10b981", fontWeight: "700" }}>Operational</span>
           </div>
         </header>
 
-        {/* Admin Stats Grid */}
         <div className="stat-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))" }}>
-          <AdminStatCard title="Total Users" value="128" subtitle="12 active now" />
-          <AdminStatCard title="Active Projects" value="42" subtitle="+3 this month" />
-          <AdminStatCard title="Storage Used" value="64%" subtitle="2.4 GB of 5 GB" />
-          <AdminStatCard title="Security Alerts" value="0" subtitle="No critical errors" isSuccess />
+          <AdminStatCard title="Total Users" value={String(stats.totalUsers)} subtitle={`Admins: ${stats.admins}`} />
+          <AdminStatCard title="Team Leads" value={String(stats.teamLeads)} subtitle={`Members: ${stats.teamMembers}`} />
+          <AdminStatCard title="Documents" value={String(stats.totalDocuments)} subtitle={`Storage: ${formatBytes(stats.storageBytes)}`} />
+          <AdminStatCard title="Tasks" value={String(stats.totalTasks)} subtitle="Across all teams" isSuccess />
         </div>
 
-        {/* Management Sections */}
         <div className="admin-panel-grid">
-          
-          {/* Recent User Activity Table */}
           <div className="admin-card">
             <h3 className="mgmt-card-title">Recent Registrations</h3>
             <table className="admin-table" style={{ width: "100%", borderCollapse: "collapse" }}>
@@ -42,32 +72,25 @@ function AdminDashboard() {
                 </tr>
               </thead>
               <tbody>
-                <UserRow name="Sarah Connor" role="TEAM_LEAD" date="2 hours ago" />
-                <UserRow name="Kyle Reese" role="TEAM_MEMBER" date="5 hours ago" />
-                <UserRow name="Marcus Wright" role="TEAM_MEMBER" date="Yesterday" />
-                <UserRow name="John Connor" role="ADMIN" date="2 days ago" />
+                <UserRow name="Latest users" role="See User Management" date="Live data" />
               </tbody>
             </table>
           </div>
 
-          {/* Administrative Actions */}
           <div className="admin-card">
             <h3 className="mgmt-card-title">Quick Actions</h3>
             <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-              <ActionButton label="Invite New User" icon="✉️" />
-              <ActionButton label="System Settings" icon="⚙️" />
-              <ActionButton label="Usage Report" icon="📊" />
-              <ActionButton label="Security Audit" icon="🛡️" isWarning />
+              <ActionButton label="User Management" path="/admin/users" />
+              <ActionButton label="System Settings" path="/admin/settings" />
+              <ActionButton label="Usage Report" path="/teamlead/reports" />
+              <ActionButton label="Security Audit" isWarning />
             </div>
           </div>
-
         </div>
       </div>
     </div>
   );
 }
-
-// --- SUB-COMPONENTS ---
 
 const AdminStatCard = ({ title, value, subtitle, isSuccess }) => (
   <div className="stat-card">
@@ -81,7 +104,7 @@ const UserRow = ({ name, role, date }) => (
   <tr>
     <td style={{ fontWeight: "600", color: "var(--secondary)" }}>{name}</td>
     <td>
-      <span className="mgmt-badge" style={{ fontSize: '10px', background: '#f1f5f9', color: '#475569' }}>
+      <span className="mgmt-badge" style={{ fontSize: "10px", background: "#f1f5f9", color: "#475569" }}>
         {role}
       </span>
     </td>
@@ -89,17 +112,23 @@ const UserRow = ({ name, role, date }) => (
   </tr>
 );
 
-const ActionButton = ({ label, icon, isWarning }) => (
-  <button className="btn-action-admin">
-    <span style={{ fontSize: "18px" }}>{icon}</span>
-    <span style={{ 
-      fontSize: "14px", 
-      fontWeight: "700", 
-      color: isWarning ? "#f59e0b" : "var(--primary)" 
-    }}>
-      {label}
-    </span>
-  </button>
-);
+const ActionButton = ({ label, path, isWarning }) => {
+  if (path) {
+    return (
+      <Link to={path} className="btn-action-admin" style={{ textDecoration: "none" }}>
+        <span style={{ fontSize: "14px", fontWeight: "700", color: isWarning ? "#f59e0b" : "var(--primary)" }}>
+          {label}
+        </span>
+      </Link>
+    );
+  }
+  return (
+    <button className="btn-action-admin">
+      <span style={{ fontSize: "14px", fontWeight: "700", color: isWarning ? "#f59e0b" : "var(--primary)" }}>
+        {label}
+      </span>
+    </button>
+  );
+};
 
 export default AdminDashboard;
